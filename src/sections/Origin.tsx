@@ -6,7 +6,7 @@ import GlobeLabels from '../components/GlobeLabels';
 import { projects } from '../data/projects';
 
 const focus = [
-  { title: 'Applied AI & LLMs', detail: 'LLM apps and AI agents inside real products, from a text-to-SQL analyst to code review.', Icon: Sparkles },
+  { title: 'Applied AI & LLMs', detail: 'LLM apps, RAG and AI agents inside real products, from an analyst that cites its sources to code review.', Icon: Sparkles },
   { title: 'Machine learning', detail: 'Models that make useful predictions, and the tests that prove it.', Icon: Brain },
   { title: 'Full-stack products', detail: 'React and TypeScript front ends on Python, Node and Laravel back ends.', Icon: AppWindow },
   { title: 'Data & deployment', detail: 'Clean, tested data and APIs, shipped with CI and Docker.', Icon: Server },

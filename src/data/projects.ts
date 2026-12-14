@@ -35,13 +35,13 @@ export const projects: Project[] = [
     title: 'Fair Shot',
     tagline: "What every NBA player produces, what they're paid, and who keeps the difference",
     description:
-      "NBA pay from the players' side. Sixteen seasons from two sources are reconciled in a tested DuckDB warehouse, a wins-based market model prices every player's production, a quantile model projects the next three seasons, and an AI analyst answers questions by writing SQL against the same warehouse.",
+      "NBA pay from the players' side. Sixteen seasons from two sources are reconciled in a tested DuckDB warehouse, a wins-based market model prices every player's production, a quantile model projects the next three seasons, and an AI analyst answers questions by retrieving the project's methodology notes (RAG) and writing SQL against the same warehouse, citing both.",
     year: 2026,
     featured: true,
     accent: '#ff7a2f',
     image: '/images/fair-shot.webp',
-    highlights: ['16 seasons · 2 sources', '99.99% of player-seasons matched', '$2.0B of unpaid production found', 'AI analyst writes the SQL'],
-    tags: ['Python', 'LLM agents', 'Machine learning', 'SQL', 'React', 'D3', 'Three.js', 'GSAP'],
+    highlights: ['16 seasons · 2 sources', '99.99% of player-seasons matched', '$2.0B of unpaid production found', 'AI analyst cites notes and SQL'],
+    tags: ['Python', 'LLM agents', 'RAG', 'Machine learning', 'SQL', 'React', 'D3', 'Three.js'],
     demoUrl: 'https://fair-shot.vercel.app',
     githubUrl: 'https://github.com/VRAJ8/fair-shot',
     caseStudy: {
