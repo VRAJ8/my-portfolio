@@ -7,7 +7,7 @@ export const projects: Project[] = [
     title: 'Player Scout',
     tagline: 'Finds the footballers who play like any player you name',
     description:
-      "Give it a player and it finds the players who play like him: 1,865 players across Europe's top five leagues, compared on their last 15 matches using every pass, tackle, take-on and shot, with their pitch coordinates. Not who has similar goals and assists, but who does the same job on the pitch.",
+      "Give it a player and it finds the players who play like him: 1,865 players across Europe's top five leagues, compared on their last 15 matches using every pass, tackle, take-on and shot, with their pitch coordinates. Its own machine-learned xG model values every shot, and an LLM writes scouting reports that are fact-checked before they're published.",
     year: 2026,
     featured: true,
     accent: '#3cf0a0',
@@ -18,16 +18,17 @@ export const projects: Project[] = [
       poster: '/videos/player-scout-poster.webp',
       aspect: 'square',
     },
-    highlights: ['1,865 players · 5 leagues', '36 features in 9 trait groups', 'Search runs in the browser', '105 tests in CI'],
-    tags: ['Python', 'pandas', 'scikit-learn', 'Similarity search', 'FastAPI', 'React', 'TypeScript', 'D3'],
+    highlights: ['1,865 players · 5 leagues', 'Own xG model, r 0.98 vs Understat', 'LLM reports, fact-checked', '226 tests in CI'],
+    tags: ['Python', 'Machine learning', 'LLMs', 'Similarity search', 'FastAPI', 'React', 'TypeScript', 'D3'],
     demoUrl: 'https://playslike.vercel.app',
+    githubUrl: 'https://github.com/VRAJ8/player-scout',
     caseStudy: {
       challenge:
         "When a starter leaves, a recruitment team needs to know who else does the same job: who touches the ball in the same places, passes, carries and defends the same way. Stat tables of goals and assists can't answer that.",
       solution:
-        "Ingests Opta event streams from WhoScored and per-shot xG from Understat, joins the two sources (which share no ids) by squad overlap and match date, and builds per-90 features over each player's last 15 matches, with small samples shrunk toward the role using strengths estimated from split-half reliability. Players are compared within their role by cosine similarity on centred percentiles. A Dagster pipeline with quality gates refreshes the data, and the index is exported as static data and searched in the browser by a TypeScript port checked against Python on every answer.",
+        "Ingests Opta event streams from WhoScored and builds per-90 features over each player's last 15 matches, with small samples shrunk toward the role using strengths estimated from split-half reliability. A gradient-boosted xG model values every shot, each season by a model trained on the others (r 0.98 against Understat per player), and an on-ball value model (VAEP) rates what each action adds. Players are compared within their role by cosine similarity on centred percentiles. LLM-written scouting reports are checked number by number in code and claim by claim by a second model; only those that pass are published. A pipeline with quality gates refreshes the data, and the index is exported as static data and searched in the browser by a TypeScript port checked against Python on every answer.",
       impact:
-        'A public site with a style map of every player, player pages with radars and touch heatmaps, and side-by-side comparisons. A season-to-season test shows style travels: players who changed club still pick out their old selves 33 times more often than chance.',
+        'A public site with a style map of every player, player pages with radars and touch heatmaps, side-by-side comparisons and Blind Scout, a daily guess-the-player game run on the engine. A season-to-season test shows style travels: players who changed club still pick out their old selves 37 times more often than chance.',
     },
   },
   {
