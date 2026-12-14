@@ -3,7 +3,7 @@
 **Data, AI and machine learning engineer.** MS in Applied Data Intelligence at San José State. I build data
 pipelines, machine learning systems and the AI products around them, end to end.
 
-**Live: [my-portfolio-nine-omega-25.vercel.app](https://my-portfolio-nine-omega-25.vercel.app)**
+**Live: [vrajahir.netlify.app](https://vrajahir.netlify.app)**
 
 [![CI](https://github.com/VRAJ8/my-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/VRAJ8/my-portfolio/actions/workflows/ci.yml)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -13,7 +13,7 @@ pipelines, machine learning systems and the AI products around them, end to end.
 ![GSAP](https://img.shields.io/badge/GSAP-0AE448?logo=greensock&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38BDF8?logo=tailwindcss&logoColor=white)
 
-[![The opening screen: my name drawn as a particle field, with the line "Every dataset starts as noise. I turn it into signal."](docs/screenshot.webp)](https://my-portfolio-nine-omega-25.vercel.app)
+[![The opening screen: my name drawn as a particle field, with the line "Every dataset starts as noise. I turn it into signal."](docs/screenshot.webp)](https://vrajahir.netlify.app)
 
 ## What's on it
 
