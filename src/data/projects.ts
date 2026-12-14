@@ -118,7 +118,7 @@ export const projects: Project[] = [
     description:
       'A streaming and batch pipeline over crowdsourced PurpleAir sensors that measures the latency–accuracy trade-off of real-time smoke alerts. Both pipelines share every line of transformation code, and results are scored against regulatory monitors they never see.',
     year: 2026,
-    context: 'SJSU DATA 226 · with Brandon Moriguchi',
+    context: 'SJSU · DATA 226 course project',
     accent: '#ff8a3d',
     image: '/images/smokestream.webp',
     highlights: ['Alerts 88% precise', 'A median 99 minutes early', 'Real-time vs. hindsight, side by side', 'Held-out test against EPA monitors'],
