@@ -1,4 +1,4 @@
-import { Brain, Database, Server, Sparkles } from 'lucide-react';
+import { AppWindow, Brain, Server, Sparkles } from 'lucide-react';
 import ChapterTitle from '../components/ChapterTitle';
 import CountUp from '../components/CountUp';
 import Split from '../components/Split';
@@ -6,10 +6,10 @@ import GlobeLabels from '../components/GlobeLabels';
 import { projects } from '../data/projects';
 
 const focus = [
-  { title: 'Data engineering', detail: 'Pipelines, warehouses and streaming that keep analysis honest.', Icon: Database },
+  { title: 'Applied AI & LLMs', detail: 'LLM apps and AI agents inside real products, from a text-to-SQL analyst to code review.', Icon: Sparkles },
   { title: 'Machine learning', detail: 'Models that make useful predictions, and the tests that prove it.', Icon: Brain },
-  { title: 'Applied AI & LLMs', detail: 'LLMs inside real products, from code review to reading receipts.', Icon: Sparkles },
-  { title: 'APIs & deployment', detail: 'Wrapping models and data in APIs, and shipping them.', Icon: Server },
+  { title: 'Full-stack products', detail: 'React and TypeScript front ends on Python, Node and Laravel back ends.', Icon: AppWindow },
+  { title: 'Data & deployment', detail: 'Clean, tested data and APIs, shipped with CI and Docker.', Icon: Server },
 ];
 
 const stats = [

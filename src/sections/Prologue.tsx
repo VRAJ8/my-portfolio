@@ -28,8 +28,8 @@ export default function Prologue({ play, field }: PrologueProps) {
       <motion.div className="absolute inset-x-0 top-20 flex flex-col items-center gap-4 px-5 sm:top-24" {...fade(0.2, play)}>
         {/* On short screens the availability line matters more than the kicker, so the kicker steps aside. */}
         <p className="kicker [@media(max-height:700px)]:hidden">
-          <span className="sm:hidden">Data · AI · ML — San José</span>
-          <span className="hidden sm:inline">Data · AI · Machine learning — San José, CA</span>
+          <span className="sm:hidden">AI · ML · Full stack — San José</span>
+          <span className="hidden sm:inline">AI · Machine learning · Full stack — San José, CA</span>
         </p>
         <p className="glass inline-flex max-w-md items-center gap-2.5 rounded-2xl px-4 py-2 text-left text-[13px] leading-snug sm:max-w-none sm:rounded-full sm:text-sm">
           <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
@@ -51,8 +51,8 @@ export default function Prologue({ play, field }: PrologueProps) {
           I turn it into <span className="serif text-signal pr-1">signal.</span>
         </Split>
         <motion.p className="mt-6 max-w-xl text-[15px] leading-relaxed text-ink-2 sm:text-base" {...fade(2.2, play)}>
-          MS in Applied Data Intelligence at San José State. I build data pipelines, machine learning systems and the AI
-          products around them, end to end.
+          MS in Applied Data Intelligence at San José State. I build LLM apps, AI agents and machine learning systems,
+          and the web products around them, end to end.
         </motion.p>
         <motion.div className="mt-8 flex flex-wrap items-center justify-center gap-3" {...fade(2.45, play)}>
           <Magnetic>

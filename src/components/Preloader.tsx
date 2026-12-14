@@ -94,7 +94,7 @@ export default function Preloader({ ready, particles, onDone }: PreloaderProps) 
     >
       <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.22em] text-ink-3">
         <span>Vraj Patel</span>
-        <span>Data · AI · ML</span>
+        <span>AI · ML · Full stack</span>
       </div>
 
       <ol className="space-y-2 font-mono text-[13px] text-ink-2 sm:text-sm" aria-hidden="true">

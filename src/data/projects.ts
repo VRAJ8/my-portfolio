@@ -19,7 +19,7 @@ export const projects: Project[] = [
       aspect: 'square',
     },
     highlights: ['1,865 players · 5 leagues', '36 features in 9 trait groups', 'Search runs in the browser', '105 tests in CI'],
-    tags: ['Python', 'pandas', 'scikit-learn', 'PyTorch', 'Dagster', 'DuckDB', 'FastAPI', 'React', 'TypeScript', 'D3'],
+    tags: ['Python', 'pandas', 'scikit-learn', 'Similarity search', 'FastAPI', 'React', 'TypeScript', 'D3'],
     demoUrl: 'https://playslike.vercel.app',
     caseStudy: {
       challenge:
@@ -41,7 +41,7 @@ export const projects: Project[] = [
     accent: '#ff7a2f',
     image: '/images/fair-shot.webp',
     highlights: ['16 seasons · 2 sources', '99.99% of player-seasons matched', '$2.0B of unpaid production found', 'AI analyst writes the SQL'],
-    tags: ['Python', 'DuckDB', 'SQL', 'scikit-learn', 'lifelines', 'React', 'D3', 'Three.js', 'GSAP', 'Gemini / Claude'],
+    tags: ['Python', 'LLM agents', 'Machine learning', 'SQL', 'React', 'D3', 'Three.js', 'GSAP'],
     demoUrl: 'https://fair-shot.vercel.app',
     githubUrl: 'https://github.com/VRAJ8/fair-shot',
     caseStudy: {
@@ -70,7 +70,7 @@ export const projects: Project[] = [
       aspect: 'wide',
     },
     highlights: ['6 engines in one pass', 'CWE + OWASP Top 10 mapping', 'Runs as a GitHub Action', 'SARIF, SBOM & PDF reports'],
-    tags: ['Python', 'FastAPI', 'Semgrep', 'Bandit', 'Radon', 'OSV.dev', 'Llama 3.3 (Groq)', 'React', 'MongoDB', 'Docker'],
+    tags: ['Python', 'FastAPI', 'LLMs', 'Static analysis', 'React', 'MongoDB', 'Docker'],
     demoUrl: 'https://codevigil.netlify.app',
     githubUrl: 'https://github.com/VRAJ8/CodeGuardAI',
     caseStudy: {
@@ -98,8 +98,8 @@ export const projects: Project[] = [
       poster: '/videos/beast-mode-motors-poster.webp',
       aspect: 'wide',
     },
-    highlights: ['Claude reads receipts', 'Shops verify without an account', 'Scam shield in every deal', '270 tests'],
-    tags: ['Laravel 12', 'PHP 8.3', 'Livewire', 'Filament', 'Tailwind CSS', 'Claude API', 'PostgreSQL'],
+    highlights: ['An LLM reads receipts', 'Shops verify without an account', 'Scam shield in every deal', '270 tests'],
+    tags: ['Laravel 12', 'PHP', 'LLMs', 'Tailwind CSS', 'PostgreSQL', 'Docker'],
     demoUrl: 'https://beast-mode-motors.onrender.com',
     githubUrl: 'https://github.com/VRAJ8/BeastModeMotors',
     caseStudy: {
@@ -121,8 +121,8 @@ export const projects: Project[] = [
     context: 'SJSU DATA 226 · with Brandon Moriguchi',
     accent: '#ff8a3d',
     image: '/images/smokestream.webp',
-    highlights: ['Kafka → Spark Structured Streaming', 'Watermark simulator, exact to the window', 'Snowflake star schema · Airflow DAGs', 'Held-out test against EPA monitors'],
-    tags: ['PySpark', 'Kafka', 'Airflow', 'Snowflake', 'MongoDB', 'H3', 'Python'],
+    highlights: ['Alerts 88% precise', 'A median 99 minutes early', 'Real-time vs. hindsight, side by side', 'Held-out test against EPA monitors'],
+    tags: ['Python', 'Spark', 'Real-time streaming', 'SQL', 'MongoDB', 'Cloud'],
     githubUrl: 'https://github.com/VRAJ8/smokestream',
     caseStudy: {
       challenge:

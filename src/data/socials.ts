@@ -7,4 +7,4 @@ export const socials = {
 };
 
 /** What Vraj is looking for, shown on the opening screen and in the contact chapter. */
-export const availability = 'Open to SWE, ML, AI and Data roles for Summer 2027, anywhere in the US';
+export const availability = 'Open to software engineering, AI and ML roles for Summer 2027, anywhere in the US';

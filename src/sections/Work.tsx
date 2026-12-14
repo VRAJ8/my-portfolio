@@ -48,7 +48,7 @@ function Panel({ project, index, onOpen, paused }: { project: Project; index: nu
         <div className={`relative ${square ? 'lg:col-span-5 lg:col-start-2' : 'lg:col-span-7'}`}>
           {/* A soft glow in the project's colour behind the media */}
           <div
-            className="pointer-events-none absolute -inset-10 -z-10 opacity-60 blur-3xl"
+            className="pointer-events-none absolute -inset-x-5 -inset-y-10 -z-10 opacity-60 blur-3xl lg:-inset-10"
             style={{ background: `radial-gradient(50% 50% at 50% 50%, ${project.accent}55, transparent 70%)` }}
             aria-hidden="true"
           />
