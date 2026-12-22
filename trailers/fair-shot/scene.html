@@ -1,0 +1,713 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: 'AN'; src: url('fonts/anton-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'DT'; src: url('fonts/doto-latin-900-normal.woff2') format('woff2'); font-weight: 900; }
+  @font-face { font-family: 'DT'; src: url('fonts/doto-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'IN'; src: url('fonts/inter-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'IN'; src: url('fonts/inter-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  @font-face { font-family: 'IN'; src: url('fonts/inter-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
+  @font-face { font-family: 'IN'; src: url('fonts/inter-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+  @font-face { font-family: 'JB'; src: url('fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'JB'; src: url('fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1600" height="1000"></canvas>
+<script>
+/*
+ * Fair Shot trailer. render(t) draws the frame at time t (seconds) and is a pure function of t,
+ * so frames can be rendered in any order and the loop is exact. The look (Anton headlines, Doto
+ * scoreboard digits, basketball orange, the shot clock, a game told in quarters) is Fair Shot's
+ * own, and every number and dot comes from the data the site ships with.
+ */
+const W = 1600, H = 1000, DURATION = 44;
+const C = {
+  bg: '#0b0d12', surface: '#0e1015', card: '#151923', card2: '#1b2030', line: '#252a36', line2: '#323848',
+  text: '#f3efe6', text2: '#b9b3a6', muted: '#7f7a70',
+  under: '#e8681f', hot: '#ff8a3d', led: '#ffb347', over: '#3d8fe8', neutral: '#4a4a46', clock: '#ff4b1f',
+  woodA: '#c4894f', woodB: '#b07640', woodC: '#d39b60',
+};
+const DATA = {"points": [[7.6628, 7.9563], [7.5836, 8.0279], [7.7254, 7.6614], [7.7381, 7.8113], [7.5793, 7.8291], [7.6665, 7.7635], [7.5434, 7.6614], [7.6665, 7.7533], [7.699, 7.8625], [7.7421, 8.0988], [7.6585, 7.6862], [7.7254, 7.5098], [7.4895, 7.5098], [7.5809, 7.3845], [7.596, 7.6981], [7.565, 7.5098], [7.1808, 7.4719], [7.4771, 7.7428], [7.1264, 7.9155], [7.1857, 7.4719], [7.1576, 7.6862], [7.6665, 7.8022], [7.7254, 7.635], [7.0007, 7.635], [7.6585, 7.305], [7.1407, 7.4516], [7.5693, 7.5275], [7.5308, 7.7097], [7.5873, 7.7635], [7.5793, 7.674], [6.9864, 7.674], [7.4867, 7.1697], [7.3979, 7.561], [7.3904, 7.2077], [6.8118, 7.6862], [6.8593, 7.5921], [7.5693, 7.5275], [7.3979, 7.4304], [7.0781, 7.408], [7.596, 7.5098], [6.6021, 7.2749], [6.6313, 7.2749], [6.7867, 7.305], [7.4487, 7.6862], [7.3114, 7.3332], [7.5836, 7.4719], [7.7212, 7.5921], [6.7368, 6.9046], [7.0917, 7.1281], [7.0457, 7.1697], [7.1442, 7.4719], [7.3962, 7.6484], [7.1377, 7.635], [7.6665, 7.561], [6.8762, 6.1048], [6.5868, 7.2077], [7.5119, 7.5446], [7.7753, 7.5446], [6.9805, 7.4516], [6.5668, 7.2749], [7.3248, 6.1048], [6.9542, 7.0821], [7.6665, 7.3596], [7.1761, 7.3596], [7.5974, 7.5098], [6.4304, 6.1048], [7.0255, 7.5446], [6.3467, 7.0306], [7.4426, 7.1697], [7.3873, 7.1697], [7.243, 7.305], [6.361, 7.0306], [7.5051, 7.1281], [7.2782, 7.2077], [7.3335, 7.3332], [7.4506, 7.3845], [6.9243, 6.5993], [6.8761, 7.305], [7.7421, 7.4719], [6.361, 7.561], [6.9416, 6.5993], [7.0788, 7.3845], [7.7334, 7.6212], [6.9576, 6.1048], [6.361, 7.0306], [7.2577, 6.9721], [7.3321, 7.3596], [6.9015, 7.0306], [6.9632, 6.1048], [6.7125, 6.9721], [6.8873, 6.7264], [7.2262, 7.3332], [7.4246, 7.0306], [6.856, 7.561], [7.4314, 7.2749], [7.5441, 6.9046], [7.0354, 7.0821], [6.1048, 6.1048], [7.3979, 7.4516], [7.1286, 7.0821], [6.9031, 7.3332], [6.4771, 7.4304], [6.8869, 7.4719], [7.527, 6.9721], [7.3505, 6.1048], [6.3912, 7.4719], [6.8238, 6.1048], [6.4771, 6.8245], [6.67, 6.1048], [6.5431, 7.1281], [7.1102, 6.5993], [7.5105, 7.3596], [6.2912, 6.1048], [7.301, 7.408], [6.3562, 7.1281], [6.6477, 7.408], [7.4034, 6.9046], [7.596, 6.9721], [6.757, 7.0306], [7.2272, 7.3332], [7.4254, 7.3332], [7.5441, 7.408], [7.0924, 7.2749], [7.404, 7.305], [7.2218, 6.5993], [6.5313, 6.1048], [6.362, 6.1048], [6.2912, 6.8245], [6.4045, 7.408], [7.1508, 6.5993], [7.2894, 7.5446], [6.6391, 6.7264], [7.5441, 7.408], [7.0921, 7.3845], [7.4421, 7.0306], [6.371, 7.2077], [7.0722, 7.1281], [7.2615, 6.1048], [6.371, 7.5275], [6.4771, 7.305], [7.2741, 6.5993], [7.2788, 7.1697], [7.0054, 7.3332], [6.5456, 6.1048], [6.5809, 7.0306], [7.7334, 7.5098], [7.1493, 6.1048], [7.6767, 6.5993], [6.3246, 6.5993], [6.9158, 6.1048], [7.0635, 7.0306], [6.9432, 7.5275], [7.0019, 7.2749], [6.361, 7.0306], [6.4723, 6.7264], [6.9234, 6.5993], [6.7977, 7.305], [7.5873, 7.2426], [7.2551, 6.9721], [6.4213, 6.1048], [6.3467, 6.5993], [7.4914, 7.2077], [7.2763, 6.9721], [6.7782, 6.8245], [6.5809, 6.9046], [6.9285, 7.0306], [6.7105, 7.2749], [7.3234, 6.9721], [6.7649, 7.3845], [6.8619, 6.1048], [7.0645, 6.9721], [7.0414, 7.1281], [6.361, 6.1048], [6.4925, 6.1048], [7.7132, 7.2077], [7.1205, 6.1048], [6.9374, 6.1048], [7.5224, 6.1048], [6.942, 6.9046], [6.754, 6.5993], [6.361, 7.0821], [6.3467, 6.9046], [7.1122, 6.1048], [7.0414, 6.1048], [7.3674, 6.1048], [7.0044, 6.8245], [6.371, 7.3332], [6.361, 7.2077], [7.2668, 7.2077], [6.4887, 6.1048], [5.8529, 7.0821], [6.371, 6.9721], [6.9195, 7.0306], [6.7345, 6.9721], [6.7591, 6.1048], [7.0414, 6.1048], [7.3587, 7.1281], [7.1761, 7.0306], [7.2993, 6.1048], [7.2606, 6.1048], [6.3562, 7.408], [6.7959, 6.4189], [7.4132, 6.7264], [6.361, 7.3332], [7.5261, 6.5993], [7.0168, 6.8245], [6.8349, 6.1048], [6.8183, 7.1697], [6.6255, 6.1048], [6.3912, 7.2426], [6.371, 6.4189], [6.361, 7.2077], [6.5334, 6.8245], [6.2912, 6.1048], [6.9542, 6.8245], [6.5609, 6.9721], [6.7959, 7.1697], [6.6011, 6.1048], [6.8382, 6.4189], [7.4876, 7.0821], [7.1454, 6.1048], [6.2912, 7.1281], [6.1848, 6.9046], [6.5679, 6.1048], [6.6921, 6.7264], [7.0086, 7.2077], [7.1579, 7.0821], [7.5031, 6.1048], [6.7782, 6.1048], [6.361, 7.305], [6.2912, 6.7264], [6.6532, 6.7264], [6.4474, 6.1048], [7.2553, 6.1048], [7.0, 6.9046], [6.7272, 7.3596], [6.5811, 6.1048], [6.5377, 7.1697], [7.1442, 6.1048], [5.6771, 6.1048], [7.29, 7.1697], [6.6368, 7.1281], [6.8016, 7.1697], [6.362, 6.9721], [5.9334, 6.1048], [6.361, 6.9046], [6.5653, 6.4189], [6.9269, 7.3332], [6.4457, 6.1048], [6.1841, 6.9721], [6.6981, 6.1048], [7.1903, 6.1048], [5.7793, 6.1048], [7.2872, 7.1281], [7.0414, 7.4516], [7.1493, 6.9046], [6.361, 6.1048], [6.1048, 6.4189], [6.4559, 6.7264], [6.7873, 6.1048], [7.3766, 6.1048], [7.4548, 7.408], [6.8242, 6.1048], [7.3349, 6.1048], [7.0313, 6.1048], [6.4181, 7.1281], [6.4272, 6.1048], [6.818, 6.1048], [6.5279, 6.1048], [7.7334, 7.0306], [6.4245, 6.8245], [6.699, 6.8245], [5.5077, 6.1048], [7.1234, 7.3845], [6.3764, 7.2426], [6.9647, 6.5993], [7.596, 6.4189], [6.3114, 6.5993], [5.8365, 6.1048], [6.5254, 6.4189], [6.9208, 7.2426], [5.8562, 6.1048], [6.7404, 6.1048], [6.7547, 7.1281], [6.361, 6.8245], [6.8808, 6.5993], [6.0538, 6.1048], [6.3467, 7.0306], [6.3764, 7.1697], [6.8551, 6.9046], [6.3467, 6.4189], [6.361, 6.7264], [6.424, 6.1048], [5.7952, 6.1048], [6.2912, 6.9721], [7.2577, 7.1697], [7.7334, 7.1281], [6.3912, 6.1048], [6.2912, 6.1048], [6.6479, 6.1048], [6.3467, 6.1048], [6.3467, 6.5993], [6.8211, 7.0306], [5.8601, 6.1048], [7.1124, 7.3596], [6.6923, 6.1048], [6.8854, 6.5993], [6.3912, 6.1048], [6.4601, 6.1048], [6.3717, 6.1048], [6.4958, 6.5993], [6.5633, 6.8245], [6.361, 6.1048], [7.047, 6.1048], [7.0046, 6.7264], [6.8051, 6.1048], [6.361, 6.1048], [6.7427, 6.1048], [7.6267, 6.8245], [6.362, 6.5993], [6.6902, 6.1048], [6.9435, 7.0821], [6.7483, 6.7264], [6.9031, 6.1048], [6.3408, 6.1048], [6.4447, 6.4189], [6.3467, 7.2426], [7.0634, 6.4189], [6.8261, 6.9721], [7.1461, 6.9046], [5.8601, 6.1048], [6.699, 6.1048], [6.3408, 6.1048], [6.3408, 6.7264], [6.1048, 6.1048], [7.6665, 6.9046], [6.9906, 6.9046], [6.7547, 6.1048], [5.7591, 6.7264], [6.1048, 6.1048], [6.3467, 6.1048], [6.6759, 6.1048], [5.7782, 6.1048], [7.135, 7.0306], [7.1357, 6.7264], [6.618, 6.7264], [6.7899, 7.0821], [6.699, 6.1048], [6.1048, 6.1048], [7.0607, 6.5993], [6.4272, 6.1048], [6.519, 6.1048], [6.4747, 6.1048], [6.1048, 6.1048], [6.7779, 6.1048], [7.4886, 6.7264], [7.0607, 6.1048], [6.6032, 6.1048], [6.982, 6.1048], [6.5102, 6.4189], [6.1048, 6.4189], [6.8956, 6.5993], [6.361, 6.1048], [5.516, 6.4189], [6.6021, 6.4189], [6.8759, 6.1048], [6.4604, 6.1048], [6.549, 6.1048], [6.2912, 6.1048], [6.9126, 6.1048], [7.1502, 6.7264], [6.361, 6.1048], [6.4352, 6.1048], [6.3467, 6.5993], [6.2912, 6.1048], [6.4384, 6.1048], [6.7423, 6.1048], [7.0626, 7.0821], [7.2047, 6.1048], [5.0709, 6.1048], [6.361, 6.1048], [5.5966, 6.7264], [5.8529, 6.5993], [6.1048, 6.1048], [6.5004, 6.1048], [7.0, 6.5993], [6.49, 6.1048], [6.8962, 6.4189], [6.6234, 6.5993], [6.2912, 6.1048], [6.7814, 6.5993], [6.361, 6.1048], [6.7516, 6.1048], [5.8494, 6.1048], [6.3467, 6.1048], [6.7793, 6.1048], [6.2912, 6.4189], [7.1761, 6.4189], [7.2024, 6.4189], [7.1286, 6.5993], [6.4415, 6.4189], [6.361, 6.1048], [4.8642, 6.1048], [6.361, 6.1048], [6.6957, 6.1048], [6.5604, 6.1048], [5.7609, 6.1048], [5.2592, 6.4189], [7.1038, 6.1048], [5.0901, 6.7264], [6.2912, 6.1048], [4.8642, 6.1048], [6.2912, 6.1048], [6.3562, 6.1048], [6.3467, 6.1048], [7.031, 6.5993], [4.4215, 6.4189], [5.6602, 6.1048], [6.5308, 6.1048], [7.2572, 6.4189], [6.6457, 6.1048], [6.361, 6.1048], [6.3467, 6.4189], [6.5077, 6.4189], [6.2912, 6.1048], [6.361, 6.5993], [5.1205, 6.1048], [7.0414, 6.1048], [5.0684, 6.1048], [6.1376, 6.1048], [5.6328, 6.1048], [5.3757, 6.5993], [4.9782, 6.1048], [5.1205, 6.1048], [6.6883, 6.5993], [6.2443, 6.4189], [6.3716, 6.1048], [6.361, 6.1048], [5.215, 6.1048], [6.2912, 6.4189], [4.8642, 6.1048], [6.9031, 6.1048], [4.849, 6.4189], [6.2912, 6.1048], [6.356, 6.4189], [6.7146, 6.1048], [7.3933, 6.1048], [6.4545, 6.1048], [5.2418, 6.1048], [6.361, 6.1048], [6.361, 6.1048], [6.1048, 6.1048], [6.7388, 6.1048], [6.3467, 6.1048], [5.1205, 6.4189], [6.406, 6.1048], [5.8448, 6.1048], [6.361, 6.4189], [6.8092, 6.4189], [5.9826, 6.1048], [6.3114, 6.1048], [5.1205, 6.1048], [6.361, 6.4189], [5.1205, 6.1048], [5.1205, 6.1048], [6.4803, 6.4189], [6.7204, 6.4189], [5.6903, 6.1048], [4.8642, 6.1048], [4.8642, 6.4189], [4.3719, 6.1048], [6.361, 6.1048], [6.2912, 6.1048], [6.361, 6.1048], [5.5068, 6.1048], [6.361, 6.1048], [4.8642, 6.1048], [6.361, 6.1048], [4.8642, 6.1048], [4.6729, 6.1048], [4.8642, 6.1048], [4.9434, 6.1048], [5.1205, 6.1048], [6.0538, 6.1048], [5.2048, 6.1048], [5.5142, 6.1048], [6.1048, 6.1048], [6.4399, 6.1048], [6.361, 6.1048], [6.2912, 6.1048], [7.0969, 6.1048], [5.1205, 6.1048], [5.3266, 6.1048], [4.1653, 6.1048], [6.7345, 6.1048], [5.1205, 6.1048], [6.3114, 6.1048], [6.7348, 6.1048]], "market": [[2012, 1.862], [2013, 1.922], [2014, 1.916], [2015, 2.038], [2016, 2.21], [2017, 2.798], [2018, 3.058], [2019, 3.294], [2020, 3.376], [2021, 3.443], [2022, 3.572], [2023, 4.233], [2024, 4.433], [2025, 4.801], [2026, 5.003]], "survival": {"Picks 1\u20135": [[1, 1.0], [2, 0.9926], [3, 0.9926], [4, 0.9926], [5, 0.963], [6, 0.9407], [7, 0.9185], [8, 0.9108], [9, 0.8705], [10, 0.786], [11, 0.7145], [12, 0.6321], [13, 0.5555], [14, 0.5059], [15, 0.382], [16, 0.32], [17, 0.256], [18, 0.2115], [19, 0.1336], [20, 0.085]], "Picks 6\u201314": [[1, 0.9959], [2, 0.9959], [3, 0.9794], [4, 0.9424], [5, 0.8765], [6, 0.8313], [7, 0.7778], [8, 0.7313], [9, 0.6608], [10, 0.5961], [11, 0.5186], [12, 0.4313], [13, 0.3548], [14, 0.269], [15, 0.1956], [16, 0.1687], [17, 0.1457], [18, 0.1052], [19, 0.0877], [20, 0.0548]], "Picks 15\u201330": [[1, 0.9905], [2, 0.9666], [3, 0.8878], [4, 0.7924], [5, 0.6993], [6, 0.6348], [7, 0.5776], [8, 0.5228], [9, 0.4601], [10, 0.4138], [11, 0.3481], [12, 0.2962], [13, 0.2332], [14, 0.1859], [15, 0.1157], [16, 0.0827], [17, 0.0537], [18, 0.044], [19, 0.0098], [20, 0.0098]], "2nd round": [[1, 0.7516], [2, 0.5918], [3, 0.4544], [4, 0.3833], [5, 0.3258], [6, 0.2859], [7, 0.2422], [8, 0.2053], [9, 0.1754], [10, 0.1545], [11, 0.1125], [12, 0.0848], [13, 0.0592], [14, 0.0406], [15, 0.0314], [16, 0.0258], [17, 0.0151], [18, 0.0065], [19, 0.0043], [20, 0.0022]], "Undrafted": [[1, 1.0], [2, 0.6183], [3, 0.4785], [4, 0.3777], [5, 0.2944], [6, 0.2366], [7, 0.207], [8, 0.1639], [9, 0.127], [10, 0.096], [11, 0.0708], [12, 0.0562], [13, 0.0437], [14, 0.0262], [15, 0.0109], [16, 0.0087], [17, 0.0044], [18, 0.0022], [19, 0.0022], [20, 0.0022]]}};
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+// ---------- helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = (k) => 1 - Math.pow(1 - k, 3);
+const eOutExpo = (k) => (k >= 1 ? 1 : 1 - Math.pow(2, -10 * k));
+const eInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const eBack = (k) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const win = (t, a, b, fi = 0.35, fo = 0.35) => Math.min(eOut(prog(t, a, a + fi)), 1 - eInOut(prog(t, b - fo, b)));
+
+function rng(seed) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function mix(a, b, k) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const ch = (p, s) => (p >> s) & 255;
+  const r = Math.round(lerp(ch(pa, 16), ch(pb, 16), k)), g = Math.round(lerp(ch(pa, 8), ch(pb, 8), k)), bl = Math.round(lerp(ch(pa, 0), ch(pb, 0), k));
+  return `rgb(${r},${g},${bl})`;
+}
+
+const FAM = { AN: "'AN'", DT: "'DT'", IN: "'IN'", JB: "'JB'" };
+function font(weight, size, fam = 'IN', ls = 0) { ctx.font = `${weight} ${size}px ${FAM[fam]}`; ctx.letterSpacing = `${ls}px`; }
+function txt(s, x, y, o = {}) {
+  const { weight = 500, size = 24, fam = 'IN', color = C.text, align = 'left', ls = 0, glow = 0, glowColor } = o;
+  font(weight, size, fam, ls);
+  ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+  if (glow) { ctx.save(); ctx.shadowColor = glowColor || color; ctx.shadowBlur = glow; ctx.fillText(s, x, y); ctx.restore(); }
+  else ctx.fillText(s, x, y);
+  ctx.letterSpacing = '0px';
+}
+function tw(s, weight, size, fam = 'IN', ls = 0) { font(weight, size, fam, ls); const w = ctx.measureText(s).width; ctx.letterSpacing = '0px'; return w; }
+function wrap(s, maxW) {
+  const words = s.split(' '), lines = []; let line = '';
+  for (const w of words) { const test = line ? `${line} ${w}` : w; if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test; }
+  if (line) lines.push(line);
+  return lines;
+}
+function roundRect(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function card(x, y, w, h, r = 18, fill = C.card) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
+  roundRect(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill();
+  ctx.restore();
+  roundRect(x, y, w, h, r); ctx.strokeStyle = C.line2; ctx.lineWidth = 2; ctx.stroke();
+}
+// Scoreboard digits: Doto with an amber glow.
+function led(s, x, y, size, o = {}) {
+  const { color = C.led, align = 'left', glow = 18, weight = 900 } = o;
+  txt(s, x, y, { weight, size, fam: 'DT', color, align, glow, glowColor: color === C.led ? 'rgba(255,179,71,0.55)' : color });
+}
+// Text that slides up from behind a mask. `text` is a string or [[part, colour], ...].
+function reveal(text, x, y, size, k, o = {}) {
+  const { weight = 400, fam = 'AN', color = C.text, align = 'left', alpha = 1, ls = 0 } = o;
+  if (k <= 0 || alpha <= 0) return;
+  const segs = Array.isArray(text) ? text : [[text, color]];
+  font(weight, size, fam, ls);
+  const widths = segs.map(([s]) => ctx.measureText(s).width);
+  const w = widths.reduce((p, c) => p + c, 0);
+  const left = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(left - 40, y - size * 1.1, w + 80, size * 1.4); ctx.clip();
+  ctx.globalAlpha *= alpha * clamp(k * 1.4);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const dy = (1 - eOutExpo(k)) * size * 1.05;
+  let cx = left;
+  segs.forEach(([s, c], i) => { ctx.fillStyle = c || color; ctx.fillText(s, cx, y + dy); cx += widths[i]; });
+  ctx.restore();
+  ctx.letterSpacing = '0px';
+}
+function kicker(s, x, y, alpha = 1, align = 'left') {
+  ctx.save(); ctx.globalAlpha *= alpha;
+  const w = tw(s, 600, 17, 'JB', 4.5);
+  const left = align === 'center' ? x - (w + 46) / 2 : x;
+  ctx.fillStyle = C.under; ctx.fillRect(left, y - 7, 30, 3);
+  txt(s, left + 46, y, { weight: 600, size: 17, fam: 'JB', color: C.under, ls: 4.5 });
+  ctx.restore();
+}
+
+// The procedurally drawn ball, like the site's hero.
+function ball(cx, cy, r, rot, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  const g = ctx.createRadialGradient(cx - r * 0.38, cy - r * 0.42, r * 0.08, cx, cy, r);
+  g.addColorStop(0, '#ffa25a'); g.addColorStop(0.55, '#e8681f'); g.addColorStop(1, '#8f3610');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+  ctx.translate(cx, cy); ctx.rotate(rot);
+  ctx.strokeStyle = 'rgba(26,12,5,0.85)'; ctx.lineWidth = r * 0.05; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-r * 1.32, 0, r * 0.98, -1.0, 1.0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(r * 1.32, 0, r * 0.98, Math.PI - 1.0, Math.PI + 1.0); ctx.stroke();
+  ctx.restore();
+  // pebbled sheen
+  const s = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.45, 0, cx - r * 0.4, cy - r * 0.45, r * 0.9);
+  s.addColorStop(0, 'rgba(255,255,255,0.28)'); s.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = s; ctx.fill();
+  ctx.restore();
+}
+
+// Maple floor in perspective, fading up into the dark.
+const floor = document.createElement('canvas');
+floor.width = W; floor.height = H;
+{
+  const f = floor.getContext('2d');
+  const top = 560, vpX = 800, vpY = -400;
+  for (let i = 0; i < 9; i++) {
+    const y0 = top + Math.pow(i / 9, 1.6) * (H - top), y1 = top + Math.pow((i + 1) / 9, 1.6) * (H - top);
+    f.fillStyle = [C.woodA, C.woodB, C.woodC][i % 3];
+    f.fillRect(0, y0, W, y1 - y0 + 1);
+  }
+  f.strokeStyle = 'rgba(60,30,10,0.35)'; f.lineWidth = 2;
+  for (let x = -2400; x <= W + 2400; x += 120) { f.beginPath(); f.moveTo(vpX + (x - vpX) * ((top - vpY) / (H - vpY)), top); f.lineTo(x, H); f.stroke(); }
+  f.strokeStyle = 'rgba(255,248,235,0.75)'; f.lineWidth = 5;
+  f.beginPath(); f.ellipse(800, 860, 420, 120, 0, 0, Math.PI * 2); f.stroke();
+  f.beginPath(); f.moveTo(800, top); f.lineTo(800, H); f.stroke();
+  const fade = f.createLinearGradient(0, top - 10, 0, H);
+  fade.addColorStop(0, 'rgba(11,13,18,1)'); fade.addColorStop(0.45, 'rgba(11,13,18,0.55)'); fade.addColorStop(1, 'rgba(11,13,18,0.15)');
+  f.fillStyle = fade; f.fillRect(0, top - 10, W, H - top + 10);
+}
+// Night sky of faint stars behind everything.
+const bgCanvas = document.createElement('canvas');
+bgCanvas.width = W; bgCanvas.height = H;
+{
+  const b = bgCanvas.getContext('2d');
+  b.fillStyle = C.bg; b.fillRect(0, 0, W, H);
+  const r = rng(3);
+  for (let i = 0; i < 160; i++) { b.fillStyle = `rgba(243,239,230,${0.05 + r() * 0.18})`; b.beginPath(); b.arc(r() * W, r() * H * 0.8, 0.6 + r() * 1.4, 0, Math.PI * 2); b.fill(); }
+  const glow = b.createRadialGradient(1200, 200, 50, 1200, 200, 900);
+  glow.addColorStop(0, 'rgba(232,104,31,0.10)'); glow.addColorStop(1, 'rgba(232,104,31,0)');
+  b.fillStyle = glow; b.fillRect(0, 0, W, H);
+}
+
+// ---------- timeline ----------
+const T = {
+  tip: [0.0, 4.2], q1: [4.2, 9.0], q2: [9.0, 14.2], board: [14.2, 18.8], q3: [18.8, 23.6],
+  q4a: [23.6, 26.8], q4b: [26.8, 30.0], ot: [30.0, 35.4], post: [35.4, 38.0], end: [38.0, 44.0],
+};
+const PERIOD = [['tip', 'TIP-OFF'], ['q1', 'Q1'], ['q2', 'Q2'], ['board', 'Q2'], ['q3', 'Q3'], ['q4a', 'Q4'], ['q4b', 'Q4'], ['ot', 'OT'], ['post', 'FINAL'], ['end', 'FINAL']];
+const URL = 'fair-shot.vercel.app';
+
+// Left-hand caption used by every quarter.
+function caption(t, key, kick, lines, sub) {
+  const [a, b] = T[key];
+  const al = win(t, a, b);
+  if (al <= 0) return;
+  const x = 100, maxW = 600;
+  font(400, 122, 'AN');
+  const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
+  const size = Math.min(122, Math.floor((122 * maxW) / widest));
+  const lh = size * 0.94;
+  font(400, 27, 'IN');
+  const subLines = wrap(sub, 540);
+  const blockH = 30 + lines.length * lh + 22 + subLines.length * 40;
+  const top = 480 - blockH / 2;
+  kicker(kick, x, top + 8, al * eOut(prog(t, a + 0.05, a + 0.4)));
+  lines.forEach((l, i) => reveal(l, x, top + 30 + (i + 0.86) * lh, size, prog(t, a + 0.1 + i * 0.08, a + 0.55 + i * 0.08), { alpha: al, ls: 0.5 }));
+  const sk = eOut(prog(t, a + 0.4, a + 0.85));
+  ctx.save(); ctx.globalAlpha = al * sk;
+  subLines.forEach((l, i) => txt(l, x, top + 30 + lines.length * lh + 22 + 28 + i * 40 + (1 - sk) * 12, { weight: 400, size: 27, color: C.text2 }));
+  ctx.restore();
+}
+
+// Money in the site's style: $5.0M, $125.6M, $2.01B.
+const money = (v, d = 1) => (Math.abs(v) >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : `$${(v / 1e6).toFixed(d)}M`);
+
+// ---------- scenes ----------
+function sceneTip(t) {
+  const [a, b] = T.tip;
+  const al = win(t, a + 0.05, b, 0.5, 0.35);
+  if (al <= 0) return;
+  ctx.save(); ctx.globalAlpha = al;
+  ctx.drawImage(floor, 0, 0);
+  // The ball drops and bounces to rest.
+  const k = prog(t, a + 0.1, a + 2.2);
+  const drop = 0.22;
+  const y = k < drop
+    ? lerp(-160, 470, Math.pow(k / drop, 2))
+    : 470 - Math.abs(Math.sin(((k - drop) / (1 - drop)) * Math.PI * 3)) * 170 * Math.pow(1 - (k - drop) / (1 - drop), 2);
+  ball(1260, y, 150, t * 1.6 - 0.6, 1);
+  // shadow on the floor
+  ctx.globalAlpha = al * 0.4;
+  ctx.beginPath(); ctx.ellipse(1260, 640, 150, 26, 0, 0, Math.PI * 2); ctx.fillStyle = '#000'; ctx.fill();
+  ctx.restore();
+  kicker('A PLAYER-SIDE DATA STORY · NBA 2011–12 → 2025–26', 100, 300, al * eOut(prog(t, a + 0.6, a + 1.0)));
+  reveal('FAIR SHOT', 92, 540, 250, prog(t, a + 0.75, a + 1.3), { alpha: al, ls: 2 });
+  const sk = eOut(prog(t, a + 1.3, a + 1.8));
+  ctx.save(); ctx.globalAlpha = al * sk;
+  const line1 = [['Every NBA player. ', C.text2], ["What they produce. What they're paid.", C.text]];
+  let x = 100;
+  line1.forEach(([s, c]) => { txt(s, x, 610 + (1 - sk) * 12, { weight: c === C.text ? 600 : 400, size: 30, color: c }); x += tw(s, c === C.text ? 600 : 400, 30); });
+  txt('And who keeps the difference.', 100, 654 + (1 - sk) * 12, { weight: 400, size: 30, color: C.text2 });
+  ctx.restore();
+}
+
+function sceneQ1(t) {
+  const [a, b] = T.q1;
+  const al = win(t, a, b);
+  if (al <= 0) return;
+  const bx = 760, by = 200, bw = 740, bh = 560;
+  ctx.save(); ctx.globalAlpha = al;
+  const ek = eOutExpo(prog(t, a + 0.1, a + 0.6));
+  ctx.translate(0, (1 - ek) * 40); ctx.globalAlpha *= clamp(ek * 1.5);
+  card(bx, by, bw, bh);
+  txt('MARKET PRICE OF ONE WIN OVER REPLACEMENT', bx + 36, by + 54, { weight: 600, size: 14, fam: 'JB', color: C.muted, ls: 2.5 });
+  const ck = eOut(prog(t, a + 0.5, a + 2.2));
+  led(`$${lerp(1.86, 5.0, ck).toFixed(2)}M`, bx + 36, by + 140, 84);
+  txt(ck < 1 ? 'per win' : 'per win, 2025–26 · up from $1.86M in 2011–12', bx + 40, by + 178, { weight: 400, size: 18, fam: 'JB', color: C.text2 });
+  // the price of a win, season by season
+  const cx0 = bx + 70, cx1 = bx + bw - 40, cy0 = by + 470, cy1 = by + 230;
+  const xs = (s) => lerp(cx0, cx1, (s - 2012) / 14), ys = (v) => lerp(cy0, cy1, v / 5.5);
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1.5;
+  [0, 2, 4].forEach((v) => { ctx.beginPath(); ctx.moveTo(cx0, ys(v)); ctx.lineTo(cx1, ys(v)); ctx.stroke(); txt(`$${v}M`, cx0 - 12, ys(v) + 6, { size: 14, fam: 'JB', color: C.muted, align: 'right' }); });
+  ['2012', '2016', '2020', '2024'].forEach((s) => txt(`’${s.slice(2)}`, xs(+s), cy0 + 28, { size: 14, fam: 'JB', color: C.muted, align: 'center' }));
+  const lk = prog(t, a + 0.6, a + 2.4);
+  const pts = DATA.market;
+  const n = Math.max(1, lk * (pts.length - 1));
+  ctx.save();
+  ctx.strokeStyle = C.under; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(232,104,31,0.6)'; ctx.shadowBlur = 14;
+  ctx.beginPath();
+  for (let i = 0; i <= Math.floor(n); i++) { const [s, v] = pts[i]; i ? ctx.lineTo(xs(s), ys(v)) : ctx.moveTo(xs(s), ys(v)); }
+  const fi = Math.floor(n), fr = n - fi;
+  if (fi < pts.length - 1) { const [s0, v0] = pts[fi], [s1, v1] = pts[fi + 1]; ctx.lineTo(xs(lerp(s0, s1, fr)), ys(lerp(v0, v1, fr))); }
+  ctx.stroke();
+  ctx.restore();
+  for (let i = 0; i <= Math.floor(n); i++) { const [s, v] = pts[i]; ctx.beginPath(); ctx.arc(xs(s), ys(v), 5, 0, Math.PI * 2); ctx.fillStyle = C.hot; ctx.fill(); }
+  ctx.restore();
+  // the formula
+  const fk = eOutExpo(prog(t, a + 2.3, a + 2.8));
+  if (fk > 0) {
+    ctx.save(); ctx.globalAlpha = al * clamp(fk * 1.5); ctx.translate(0, (1 - fk) * 24);
+    roundRect(bx, by + bh + 26, bw, 74, 14); ctx.fillStyle = '#100c0a'; ctx.fill(); ctx.strokeStyle = '#3a2017'; ctx.lineWidth = 2; ctx.stroke();
+    txt('FAIR VALUE  =  LEAGUE MIN  +  WAR  ×  $ PER WIN', bx + bw / 2, by + bh + 74, { weight: 600, size: 22, fam: 'JB', color: C.led, align: 'center', ls: 1.5 });
+    ctx.restore();
+  }
+}
+
+// The fair line: every player's salary against the value he produced (log scales).
+const SC = (() => {
+  const xs = DATA.points.map((p) => p[0]), ys = DATA.points.map((p) => p[1]);
+  return { x0: Math.min(...xs) - 0.05, x1: Math.max(...xs) + 0.05, y0: Math.min(...ys) - 0.05, y1: Math.max(...ys) + 0.05 };
+})();
+const START = (() => { const r = rng(9); return DATA.points.map(() => [r(), r(), r()]); })();
+function sceneQ2(t) {
+  const [a, b] = T.q2;
+  const al = win(t, a, b);
+  if (al <= 0) return;
+  const bx = 760, by = 160, bw = 740, bh = 640;
+  ctx.save(); ctx.globalAlpha = al;
+  const ek = eOutExpo(prog(t, a + 0.1, a + 0.6));
+  ctx.translate(0, (1 - ek) * 40); ctx.globalAlpha *= clamp(ek * 1.5);
+  card(bx, by, bw, bh);
+  const px0 = bx + 90, px1 = bx + bw - 40, py0 = by + bh - 110, py1 = by + 40;
+  const X = (v) => lerp(px0, px1, (v - SC.x0) / (SC.x1 - SC.x0)), Y = (v) => lerp(py0, py1, (v - SC.y0) / (SC.y1 - SC.y0));
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1.2;
+  [[6, '$1M'], [7, '$10M'], [8, '$100M']].forEach(([v, l]) => {
+    if (v >= SC.y0 && v <= SC.y1) { ctx.beginPath(); ctx.moveTo(px0, Y(v)); ctx.lineTo(px1, Y(v)); ctx.stroke(); txt(l, px0 - 12, Y(v) + 5, { size: 14, fam: 'JB', color: C.muted, align: 'right' }); }
+    if (v >= SC.x0 && v <= SC.x1) { ctx.beginPath(); ctx.moveTo(X(v), py0); ctx.lineTo(X(v), py1); ctx.stroke(); txt(l, X(v), py0 + 26, { size: 14, fam: 'JB', color: C.muted, align: 'center' }); }
+  });
+  txt('ACTUAL SALARY →', px1, py0 + 54, { weight: 600, size: 13, fam: 'JB', color: C.muted, align: 'right', ls: 2 });
+  ctx.save(); ctx.translate(bx + 30, py1 + 120); ctx.rotate(-Math.PI / 2); txt('FAIR VALUE →', 0, 0, { weight: 600, size: 13, fam: 'JB', color: C.muted, align: 'right', ls: 2 }); ctx.restore();
+  // the diagonal
+  const dk = eInOut(prog(t, a + 0.5, a + 1.4));
+  const d0 = Math.max(SC.x0, SC.y0), d1 = Math.min(SC.x1, SC.y1);
+  ctx.save(); ctx.strokeStyle = 'rgba(243,239,230,0.85)'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(X(d0), Y(d0)); ctx.lineTo(X(lerp(d0, d1, dk)), Y(lerp(d0, d1, dk))); ctx.stroke(); ctx.restore();
+  if (dk >= 1) { ctx.save(); ctx.translate(X(d1 - 0.25), Y(d1 - 0.25)); ctx.rotate(-Math.atan2(Y(d0) - Y(d1), X(d1) - X(d0))); txt('fair pay', 0, -10, { weight: 600, size: 15, color: C.text, align: 'center' }); ctx.restore(); }
+  // the players fly in
+  DATA.points.forEach(([lx, ly], i) => {
+    const [r1, r2, r3] = START[i];
+    const k = eOutExpo(prog(t, a + 0.7 + r1 * 1.2, a + 1.5 + r1 * 1.2));
+    if (k <= 0) return;
+    const x = lerp(bx + bw / 2 + (r2 - 0.5) * 900, X(lx), k), y = lerp(by - 200 + r3 * 100, Y(ly), k);
+    const d = clamp((ly - lx) / 0.55, -1, 1);
+    ctx.globalAlpha = al * k;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = d >= 0 ? mix(C.neutral, C.under, d) : mix(C.neutral, C.over, -d); ctx.fill();
+  });
+  ctx.globalAlpha = al;
+  // legend
+  const lg = ctx.createLinearGradient(bx + 130, 0, bx + 280, 0); lg.addColorStop(0, C.over); lg.addColorStop(1, C.under);
+  roundRect(bx + 130, by + bh - 40, 150, 10, 5); ctx.fillStyle = lg; ctx.fill();
+  txt('Overpaid', bx + 116, by + bh - 30, { size: 15, color: C.text2, align: 'right' });
+  txt('Underpaid', bx + 294, by + bh - 30, { size: 15, color: C.text2 });
+  txt('498 players · 2025–26', bx + bw - 36, by + bh - 30, { size: 15, fam: 'JB', color: C.muted, align: 'right' });
+  ctx.restore();
+  // the tally
+  const tk = eOutExpo(prog(t, a + 2.4, a + 2.9));
+  if (tk > 0) {
+    ctx.save(); ctx.globalAlpha = al * clamp(tk * 1.5); ctx.translate(0, (1 - tk) * 24);
+    const cnt = eOut(prog(t, a + 2.5, a + 3.6));
+    roundRect(100, 720, 600, 130, 14); ctx.fillStyle = '#100c0a'; ctx.fill(); ctx.strokeStyle = '#3a2017'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#3a2017'; ctx.fillRect(400, 720, 2, 130);
+    led(String(Math.round(236 * cnt)), 130, 798, 58);
+    txt('of 498 players underpaid', 132, 830, { weight: 500, size: 17, color: C.text2 });
+    led(money(2.0096e9 * cnt), 430, 798, 58);
+    txt('of value they were not paid', 432, 830, { weight: 500, size: 17, color: C.text2 });
+    ctx.restore();
+  }
+}
+
+function sceneBoard(t) {
+  const [a, b] = T.board;
+  const al = win(t, a, b);
+  if (al <= 0) return;
+  const bx = 760, bw = 740;
+  ctx.save(); ctx.globalAlpha = al;
+  const ek = eOutExpo(prog(t, a + 0.1, a + 0.6));
+  ctx.translate(0, (1 - ek) * 40); ctx.globalAlpha *= clamp(ek * 1.5);
+  txt('DENVER NUGGETS · C · 2025–26', bx, 240, { weight: 600, size: 15, fam: 'JB', color: C.muted, ls: 3 });
+  reveal('NIKOLA JOKIĆ', bx - 4, 346, 112, prog(t, a + 0.15, a + 0.6), { ls: 1 });
+  let cx = bx;
+  [['MAX', C.card2, C.text2], ['UNDERPAID IN 2025-26', '#2a1a10', C.hot]].forEach(([l, bg, fg]) => {
+    const w = tw(l, 600, 15, 'JB', 1.5) + 28;
+    roundRect(cx, 376, w, 34, 8); ctx.fillStyle = bg; ctx.fill();
+    txt(l, cx + 14, 398, { weight: 600, size: 15, fam: 'JB', color: fg, ls: 1.5 });
+    cx += w + 10;
+  });
+  // the scoreboard
+  const sy = 446, sh = 200;
+  roundRect(bx, sy, bw, sh, 18); ctx.fillStyle = '#07080b'; ctx.fill(); ctx.strokeStyle = C.line2; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = C.line2; ctx.fillRect(bx + 290, sy, 2, sh); ctx.fillRect(bx + 450, sy, 2, sh);
+  const ck = eOut(prog(t, a + 0.6, a + 2.0));
+  txt('SALARY', bx + 28, sy + 46, { weight: 600, size: 13, fam: 'JB', color: C.muted, ls: 3 });
+  led(money(55.2245e6 * ck), bx + 26, sy + 124, 60);
+  txt('35.7% of the cap', bx + 28, sy + 164, { size: 15, fam: 'JB', color: C.text2 });
+  txt('SURPLUS', bx + 370, sy + 56, { weight: 600, size: 13, fam: 'JB', color: C.muted, ls: 3, align: 'center' });
+  led(`+${money(70.3274e6 * ck)}`, bx + 370, sy + 110, 30, { color: C.text, glow: 6, weight: 700, align: 'center' });
+  txt('VALUE NOT PAID', bx + 370, sy + 152, { weight: 600, size: 12, fam: 'JB', color: C.hot, ls: 2, align: 'center' });
+  txt('FAIR VALUE', bx + bw - 28, sy + 46, { weight: 600, size: 13, fam: 'JB', color: C.muted, ls: 3, align: 'right' });
+  led(money(125.552e6 * ck), bx + bw - 26, sy + 124, 60, { align: 'right' });
+  txt('24.8 wins over replacement', bx + bw - 28, sy + 164, { size: 15, fam: 'JB', color: C.text2, align: 'right' });
+  ctx.restore();
+  // above the ceiling
+  const mk = eOutExpo(prog(t, a + 2.2, a + 2.7));
+  if (mk > 0) {
+    ctx.save(); ctx.globalAlpha = al * clamp(mk * 1.5); ctx.translate(0, (1 - mk) * 24);
+    card(bx, 680, bw, 110, 16);
+    led('12', bx + 30, 760, 56);
+    txt('players were worth more than the max salary allows', bx + 116, 728, { weight: 500, size: 19, color: C.text });
+    txt('$252M of production above the ceiling', bx + 116, 760, { weight: 400, size: 17, fam: 'JB', color: C.hot });
+    ctx.restore();
+  }
+}
+
+const NODES = [
+  ['SOURCES', 'Basketball-Reference · ESPN', '~1,800 pages, cached, 4 s apart'],
+  ['WAREHOUSE', 'DuckDB: raw → staging → marts', '16 seasons · 20,386 games'],
+  ['CROSSWALK', 'Players matched across sources', '99.99% of 8,363 player-seasons'],
+  ['QUALITY', '14 checks gate every export', ''],
+  ['OUTPUTS', 'Site · 647 player pages · AI analyst', ''],
+];
+function sceneQ3(t) {
+  const [a, b] = T.q3;
+  const al = win(t, a, b);
+  if (al <= 0) return;
+  const bx = 760, bw = 740, nh = 104, gap = 34, y0 = 150;
+  ctx.save(); ctx.globalAlpha = al;
+  NODES.forEach(([k, title, note], i) => {
+    const s0 = a + 0.2 + i * 0.42;
+    const nk = eOutExpo(prog(t, s0, s0 + 0.5));
+    if (nk <= 0) return;
+    const y = y0 + i * (nh + gap);
+    ctx.save(); ctx.globalAlpha *= clamp(nk * 1.5); ctx.translate((1 - nk) * 60, 0);
+    card(bx, y, bw, nh, 16);
+    txt(k, bx + 28, y + 40, { weight: 600, size: 13, fam: 'JB', color: C.under, ls: 3 });
+    txt(title, bx + 28, y + 76, { weight: 600, size: 24, color: C.text });
+    if (note) txt(note, bx + bw - 28, y + 40, { size: 15, fam: 'JB', color: C.text2, align: 'right' });
+    if (k === 'QUALITY') {
+      const qk = prog(t, s0 + 0.3, s0 + 1.4);
+      for (let j = 0; j < 14; j++) {
+        const on = qk * 14 > j;
+        const x = bx + bw - 28 - (13 - j) * 26 - 18, yy = y + 26;
+        roundRect(x, yy, 18, 18, 4); ctx.fillStyle = on ? '#1f9d55' : C.card2; ctx.fill();
+        if (on) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + 4, yy + 9); ctx.lineTo(x + 8, yy + 13); ctx.lineTo(x + 14, yy + 5); ctx.stroke(); }
+      }
+      led(`${Math.round(14 * qk)}/14`, bx + bw - 28, y + 84, 30, { align: 'right', color: qk >= 1 ? '#4ade80' : C.led, glow: 8, weight: 700 });
+    }
+    ctx.restore();
+    // a packet of data drops to the next stage
+    if (i < NODES.length - 1 && nk >= 1) {
+      const pk = ((t - s0) * 1.3) % 1;
+      const cx = bx + 60, ya = y + nh, yb = y + nh + gap;
+      ctx.strokeStyle = C.line2; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, ya); ctx.lineTo(cx, yb); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, lerp(ya, yb, pk), 5, 0, Math.PI * 2); ctx.fillStyle = C.hot; ctx.shadowColor = C.hot; ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0;
+    }
+  });
+  ctx.restore();
+}
+
+function sceneQ4a(t) {
+  const [a, b] = T.q4a;
+  const al = win(t, a, b);
+  if (al <= 0) return;
+  const bx = 760, by = 230, bw = 740, bh = 470;
+  ctx.save(); ctx.globalAlpha = al;
+  const ek = eOutExpo(prog(t, a + 0.1, a + 0.6));
+  ctx.translate(0, (1 - ek) * 40); ctx.globalAlpha *= clamp(ek * 1.5);
+  card(bx, by, bw, bh);
+  txt('ERROR ONE SEASON AHEAD · MAE IN WAR · LOWER IS BETTER', bx + 36, by + 54, { weight: 600, size: 14, fam: 'JB', color: C.muted, ls: 2 });
+  const bars = [['Fair Shot model', 1.337, C.under], ['Marcel-style baseline', 1.442, C.neutral], ['Repeat last season', 1.598, C.neutral]];
+  bars.forEach(([l, v, c], i) => {
+    const k = eOut(prog(t, a + 0.5 + i * 0.2, a + 1.4 + i * 0.2));
+    const y = by + 110 + i * 92;
+    txt(l, bx + 36, y, { weight: i ? 500 : 600, size: 20, color: i ? C.text2 : C.text });
+    const w = (bw - 220) * (v / 1.7) * k;
+    roundRect(bx + 36, y + 14, Math.max(w, 1), 30, 8); ctx.fillStyle = c; ctx.fill();
+    led((v * k).toFixed(2), bx + 36 + w + 16, y + 42, 32, { color: i ? C.text2 : C.led, glow: i ? 0 : 12, weight: 700 });
+  });
+  const ck = eOutExpo(prog(t, a + 1.6, a + 2.1));
+  ctx.globalAlpha *= clamp(ck * 1.5);
+  let cx = bx + 36;
+  ['R² 0.65', '80% intervals cover 80%', 'tested on 2022–23 → 2025–26'].forEach((l) => {
+    const w = tw(l, 500, 15, 'JB') + 26;
+    roundRect(cx, by + bh - 70, w, 36, 18); ctx.fillStyle = C.card2; ctx.fill();
+    txt(l, cx + 13, by + bh - 46, { weight: 500, size: 15, fam: 'JB', color: C.text });
+    cx += w + 10;
+  });
+  ctx.restore();
+}
+
+function sceneQ4b(t) {
+  const [a, b] = T.q4b;
+  const al = win(t, a, b);
+  if (al <= 0) return;
+  const bx = 760, by = 200, bw = 740, bh = 560;
+  ctx.save(); ctx.globalAlpha = al;
+  const ek = eOutExpo(prog(t, a + 0.1, a + 0.6));
+  ctx.translate(0, (1 - ek) * 40); ctx.globalAlpha *= clamp(ek * 1.5);
+  card(bx, by, bw, bh);
+  txt('SHARE STILL IN THE LEAGUE · BY DRAFT SLOT', bx + 36, by + 54, { weight: 600, size: 14, fam: 'JB', color: C.muted, ls: 2 });
+  const px0 = bx + 80, px1 = bx + bw - 270, py0 = by + bh - 70, py1 = by + 100;
+  const X = (s) => lerp(px0, px1, Math.min(s, 20) / 20), Y = (v) => lerp(py0, py1, v);
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1.2;
+  [0, 0.5, 1].forEach((v) => { ctx.beginPath(); ctx.moveTo(px0, Y(v)); ctx.lineTo(px1, Y(v)); ctx.stroke(); txt(`${v * 100}%`, px0 - 12, Y(v) + 5, { size: 14, fam: 'JB', color: C.muted, align: 'right' }); });
+  [0, 5, 10, 15, 20].forEach((s) => txt(`${s}`, X(s), py0 + 26, { size: 14, fam: 'JB', color: C.muted, align: 'center' }));
+  txt('seasons', px1, py0 + 50, { size: 13, fam: 'JB', color: C.muted, align: 'right' });
+  const groups = [['Picks 1–5', C.hot, 3.5], ['Picks 6–14', '#d07a3a', 2.2], ['Picks 15–30', '#9c6a45', 2.2], ['2nd round', '#5b8fd0', 2.2], ['Undrafted', C.over, 3.5]];
+  const dk = prog(t, a + 0.5, a + 2.0);
+  groups.forEach(([name, col, lw]) => {
+    const curve = DATA.survival[name];
+    const tmax = lerp(0, 20, dk);
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineJoin = 'round';
+    if (lw > 3) { ctx.shadowColor = col; ctx.shadowBlur = 10; }
+    ctx.beginPath(); ctx.moveTo(X(0), Y(1));
+    let last = 1;
+    for (const [s, v] of curve) { if (s > tmax) break; ctx.lineTo(X(s), Y(last)); ctx.lineTo(X(s), Y(v)); last = v; }
+    ctx.lineTo(X(Math.min(tmax, 20)), Y(last)); ctx.stroke(); ctx.restore();
+  });
+  // legend with each group's median career
+  const medians = { 'Picks 1–5': 14, 'Picks 6–14': 11, 'Picks 15–30': 8, '2nd round': 2, Undrafted: 2 };
+  groups.forEach(([name, col], i) => {
+    const k = eOut(prog(t, a + 0.8 + i * 0.12, a + 1.2 + i * 0.12));
+    if (k <= 0) return;
+    ctx.save(); ctx.globalAlpha *= k;
+    const y = by + 112 + i * 30;
+    ctx.fillStyle = col; ctx.fillRect(bx + bw - 236, y - 6, 22, 4);
+    txt(name, bx + bw - 204, y, { weight: 600, size: 15, color: col });
+    txt(`${medians[name]} yrs`, bx + bw - 36, y, { weight: 600, size: 15, fam: 'JB', color: C.text2, align: 'right' });
+    ctx.restore();
+  });
+  ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(243,239,230,0.35)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(px0, Y(0.5)); ctx.lineTo(px1, Y(0.5)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+}
+
+const QUESTION = 'Who was the most underpaid player in 2025–26?';
+const SQL = [
+  'SELECT player_name, fair_value - salary AS surplus',
+  'FROM model.fair_value',
+  'WHERE season = 2026',
+  'ORDER BY surplus DESC LIMIT 3;',
+];
+const ROWS = [['Nikola Jokić', '+$70.3M'], ['Victor Wembanyama', '+$68.9M'], ['Shai Gilgeous-Alexander', '+$68.3M']];
+function sceneOT(t) {
+  const [a, b] = T.ot;
+  const al = win(t, a, b);
+  if (al <= 0) return;
+  const bx = 760, by = 130, bw = 740, bh = 720;
+  ctx.save(); ctx.globalAlpha = al;
+  const ek = eOutExpo(prog(t, a + 0.1, a + 0.6));
+  ctx.translate(0, (1 - ek) * 40); ctx.globalAlpha *= clamp(ek * 1.5);
+  card(bx, by, bw, bh);
+  txt('ASK THE LEDGER', bx + 30, by + 48, { weight: 600, size: 14, fam: 'JB', color: C.muted, ls: 3 });
+  // the question
+  const qk = prog(t, a + 0.4, a + 1.2);
+  const q = QUESTION.slice(0, Math.ceil(QUESTION.length * qk));
+  const qw = tw(QUESTION, 500, 20) + 40;
+  roundRect(bx + bw - 30 - qw, by + 70, qw, 52, 16); ctx.fillStyle = '#2a1a10'; ctx.fill();
+  txt(q, bx + bw - 30 - qw + 20, by + 103, { weight: 500, size: 20, color: C.text });
+  // retrieved notes
+  const nk = eOut(prog(t, a + 1.3, a + 1.6));
+  ctx.save(); ctx.globalAlpha *= nk;
+  txt('RETRIEVED NOTES (BM25)', bx + 30, by + 166, { weight: 600, size: 12, fam: 'JB', color: C.muted, ls: 2 });
+  let cx = bx + 30;
+  [['N1', 'The fair-value model'], ['N2', 'Surplus and contract tiers']].forEach(([id, l]) => {
+    const w = tw(`[${id}] ${l}`, 500, 15, 'JB') + 24;
+    roundRect(cx, by + 180, w, 34, 17); ctx.strokeStyle = C.line2; ctx.lineWidth = 1.5; ctx.stroke();
+    txt(`[${id}]`, cx + 12, by + 202, { weight: 600, size: 15, fam: 'JB', color: C.led });
+    txt(l, cx + 12 + tw(`[${id}] `, 600, 15, 'JB'), by + 202, { weight: 500, size: 15, fam: 'JB', color: C.text2 });
+    cx += w + 10;
+  });
+  ctx.restore();
+  // the SQL it wrote, read-only
+  const sy = by + 236;
+  roundRect(bx + 30, sy, bw - 60, 168, 12); ctx.fillStyle = '#07080b'; ctx.fill();
+  txt('run_sql · read-only', bx + bw - 46, sy + 26, { size: 12, fam: 'JB', color: C.muted, align: 'right' });
+  const total = SQL.join('').length;
+  const sk = prog(t, a + 1.6, a + 2.9) * total;
+  let used = 0;
+  SQL.forEach((l, i) => {
+    const n = Math.max(0, Math.min(l.length, Math.ceil(sk - used)));
+    used += l.length;
+    const s = l.slice(0, n);
+    const kw = /^(SELECT|FROM|WHERE|ORDER BY)/.exec(s);
+    const y = sy + 52 + i * 30;
+    if (kw) { txt(kw[0], bx + 50, y, { size: 18, fam: 'JB', color: C.hot }); txt(s.slice(kw[0].length), bx + 50 + tw(kw[0], 400, 18, 'JB'), y, { size: 18, fam: 'JB', color: C.text }); }
+    else txt(s, bx + 50, y, { size: 18, fam: 'JB', color: C.text });
+  });
+  // results
+  const rk = prog(t, a + 3.0, a + 3.5);
+  ROWS.forEach(([n, v], i) => {
+    const k = eOut(prog(rk, i * 0.25, i * 0.25 + 0.5));
+    if (k <= 0) return;
+    ctx.save(); ctx.globalAlpha *= k;
+    const y = sy + 200 + i * 40;
+    txt(n, bx + 50, y, { weight: i ? 500 : 600, size: 19, color: i ? C.text2 : C.text });
+    txt(v, bx + bw - 50, y, { weight: 600, size: 19, fam: 'JB', color: i ? C.text2 : C.led, align: 'right' });
+    ctx.fillStyle = C.line; ctx.fillRect(bx + 50, y + 14, bw - 100, 1);
+    ctx.restore();
+  });
+  // the answer, with its citation
+  const ak = eOut(prog(t, a + 3.7, a + 4.1));
+  ctx.save(); ctx.globalAlpha *= ak;
+  roundRect(bx + 30, by + bh - 130, bw - 60, 100, 14); ctx.fillStyle = C.card2; ctx.fill();
+  txt('Nikola Jokić produced about $125.6M of value on a $55.2M', bx + 50, by + bh - 88, { weight: 500, size: 19, color: C.text });
+  txt('salary: $70.3M more than he was paid.', bx + 50, by + bh - 58, { weight: 500, size: 19, color: C.text });
+  txt('[N1]', bx + 50 + tw('salary: $70.3M more than he was paid. ', 500, 19), by + bh - 58, { weight: 600, size: 17, fam: 'JB', color: C.led });
+  ctx.restore();
+  ctx.restore();
+}
+
+function scenePost(t) {
+  const [a, b] = T.post;
+  const al = win(t, a, b, 0.3, 0.35);
+  if (al <= 0) return;
+  kicker('POST-GAME · THE BOX SCORE', W / 2, 260, al * eOut(prog(t, a + 0.05, a + 0.4)), 'center');
+  reveal('BUILT END TO END', W / 2, 400, 120, prog(t, a + 0.1, a + 0.55), { align: 'center', alpha: al, ls: 1 });
+  const stack = [['Python', 'DuckDB', 'SQL', 'scikit-learn', 'lifelines', 'BM25 RAG'], ['React', 'TypeScript', 'D3', 'GSAP', 'Three.js', 'Gemini / Claude']];
+  let n = 0;
+  stack.forEach((row, r) => {
+    const ws = row.map((s) => tw(s, 500, 21, 'JB') + 40);
+    const total = ws.reduce((p, c) => p + c, 0) + 14 * (row.length - 1);
+    let x = W / 2 - total / 2;
+    row.forEach((s, i) => {
+      const k = eBack(prog(t, a + 0.45 + n * 0.05, a + 0.8 + n * 0.05));
+      if (k > 0) {
+        ctx.save(); ctx.globalAlpha = al * clamp(k);
+        const cx = x + ws[i] / 2, cy = 520 + r * 72;
+        ctx.translate(cx, cy); ctx.scale(lerp(0.7, 1, k), lerp(0.7, 1, k)); ctx.translate(-cx, -cy);
+        roundRect(x, cy - 26, ws[i], 52, 26); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.line2; ctx.lineWidth = 1.5; ctx.stroke();
+        txt(s, cx, cy + 7, { weight: 500, size: 21, fam: 'JB', color: C.text, align: 'center' });
+        ctx.restore();
+      }
+      x += ws[i] + 14; n++;
+    });
+  });
+  ctx.save(); ctx.globalAlpha = al * eOut(prog(t, a + 1.0, a + 1.4));
+  txt('14/14 data-quality checks and an end-to-end agent test on every push', W / 2, 720, { size: 20, fam: 'JB', color: C.text2, align: 'center' });
+  ctx.restore();
+}
+
+function sceneEnd(t) {
+  const [a, b] = T.end;
+  const al = win(t, a, b, 0.4, 0.9);
+  if (al <= 0) return;
+  // the buzzer
+  const bz = 1 - prog(t, a, a + 0.6);
+  if (bz > 0) { ctx.save(); ctx.globalAlpha = 0.35 * bz; ctx.fillStyle = C.clock; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  ctx.save(); ctx.globalAlpha = al * 0.9; ctx.drawImage(floor, 0, 140); ctx.restore();
+  const lk = eOutExpo(prog(t, a + 0.1, a + 0.7));
+  ctx.save(); ctx.globalAlpha = al * clamp(lk * 1.5);
+  const tw1 = tw('FAIR SHOT', 400, 210, 'AN', 2);
+  const total = 150 + 40 + tw1;
+  const left = W / 2 - total / 2;
+  ball(left + 75, 330, 75 * lerp(0.6, 1, lk), (t - a) * 1.2, 1);
+  ctx.restore();
+  reveal('FAIR SHOT', left + 190, 410, 210, prog(t, a + 0.2, a + 0.7), { alpha: al, ls: 2 });
+  ctx.save(); ctx.globalAlpha = al * eOut(prog(t, a + 0.5, a + 0.95));
+  txt("What every NBA player produces, what they're paid,", W / 2, 498, { weight: 500, size: 32, color: C.text, align: 'center' });
+  txt('and who keeps the difference.', W / 2, 542, { weight: 500, size: 32, color: C.text2, align: 'center' });
+  ctx.restore();
+  const pk = eOut(prog(t, a + 0.8, a + 1.3));
+  if (pk > 0) {
+    const breathe = 0.5 + 0.5 * Math.sin((t - a) * 2.6);
+    ctx.save(); ctx.globalAlpha = al * pk; ctx.translate(0, (1 - pk) * 26);
+    txt('EXPLORE THE LIVE SITE', W / 2, 640, { weight: 600, size: 18, fam: 'JB', color: C.muted, align: 'center', ls: 6 });
+    const uw = tw(URL, 600, 48) + 140, uh = 100, ux = W / 2 - uw / 2, uy = 666;
+    roundRect(ux, uy, uw, uh, uh / 2); ctx.fillStyle = '#140d09'; ctx.fill();
+    ctx.save(); ctx.shadowColor = 'rgba(255,138,61,0.7)'; ctx.shadowBlur = 12 + 22 * breathe;
+    ctx.strokeStyle = `rgba(255,138,61,${0.55 + 0.45 * breathe})`; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+    ball(ux + 56, uy + uh / 2, 20, (t - a) * 2, 1);
+    txt(URL, ux + 92, uy + uh / 2 + 17, { weight: 600, size: 48, color: C.text });
+    ctx.restore();
+  }
+  ctx.save(); ctx.globalAlpha = al * eOut(prog(t, a + 1.1, a + 1.6));
+  txt('github.com/VRAJ8/fair-shot', W / 2, 838, { size: 21, fam: 'JB', color: C.text2, align: 'center' });
+  ctx.restore();
+}
+
+// Brand in the corner; the period and a shot clock that runs down to the buzzer.
+function chrome(t) {
+  const al = win(t, T.tip[1] - 0.3, T.end[0] + 0.4, 0.4, 0.4);
+  if (al <= 0) return;
+  ctx.save(); ctx.globalAlpha = al;
+  ball(118, 70, 16, 0.4, 1);
+  txt('FAIR SHOT', 146, 84, { weight: 400, size: 36, fam: 'AN', color: C.text, ls: 1.2 });
+  const left = Math.max(0, 24 - Math.floor((t - T.q1[0]) / ((T.end[0] - T.q1[0]) / 24)));
+  const per = (PERIOD.find(([k]) => t >= T[k][0] && t < T[k][1]) || ['', 'FINAL'])[1];
+  const bx = 1404, by = 36, bw = 96, bh = 76;
+  roundRect(bx, by, bw, bh, 12); ctx.fillStyle = '#120c0a'; ctx.fill(); ctx.strokeStyle = '#3a2017'; ctx.lineWidth = 2; ctx.stroke();
+  txt(String(left).padStart(2, '0'), bx + bw / 2, by + 50, { weight: 900, size: 46, fam: 'DT', color: C.clock, align: 'center', glow: 12, glowColor: 'rgba(255,75,31,0.8)' });
+  txt('SHOT CLOCK', bx + bw / 2, by + 68, { weight: 600, size: 10, fam: 'JB', color: '#8f857b', align: 'center', ls: 1 });
+  txt(per, bx - 22, by + 48, { weight: 400, size: 30, fam: 'AN', color: C.text2, align: 'right', ls: 1.5 });
+  ctx.restore();
+}
+
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(bgCanvas, 0, 0);
+  sceneTip(t);
+  caption(t, 'q1', '1ST QUARTER', ['THE PRICE', 'OF A WIN'], "Teams pay for wins. So price every player's wins at the market rate.");
+  sceneQ1(t);
+  caption(t, 'q2', '2ND QUARTER', ['THE FAIR', 'LINE'], 'On the diagonal, pay equals value. Above it, a player produced more than he was paid.');
+  sceneQ2(t);
+  caption(t, 'board', '2ND QUARTER · CONTINUED', ['WHO KEEPS', 'THE DIFFERENCE'], 'Every player gets a page: salary against fair value, on a scoreboard.');
+  sceneBoard(t);
+  caption(t, 'q3', '3RD QUARTER', ['THE', 'PIPELINE'], 'Two sources that share no player ID, reconciled in a tested DuckDB warehouse.');
+  sceneQ3(t);
+  caption(t, 'q4a', '4TH QUARTER', ['THE NEXT', 'THREE SEASONS'], 'Gradient-boosted quantile models with conformal intervals, tested out of time.');
+  sceneQ4a(t);
+  caption(t, 'q4b', '4TH QUARTER · CONTINUED', ['14 SEASONS', 'VS. 2'], 'Kaplan–Meier on 2,342 players: median careers for top-5 picks against second-rounders and undrafted.');
+  sceneQ4b(t);
+  caption(t, 'ot', 'OVERTIME', ['ASK THE', 'LEDGER'], 'An AI analyst retrieves the project notes, writes read-only SQL, and cites both.');
+  sceneOT(t);
+  scenePost(t);
+  sceneEnd(t);
+  chrome(t);
+  // black at both ends so the loop is seamless
+  const black = Math.max(1 - eOut(prog(t, 0, 0.5)), eInOut(prog(t, DURATION - 0.9, DURATION)));
+  if (black > 0) { ctx.globalAlpha = black; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+}
+
+window.DURATION = DURATION;
+window.render = render;
+window.ready = Promise.all([
+  document.fonts.load("400 100px 'AN'"), document.fonts.load("900 60px 'DT'"), document.fonts.load("700 60px 'DT'"),
+  document.fonts.load("400 30px 'IN'"), document.fonts.load("500 30px 'IN'"), document.fonts.load("600 30px 'IN'"),
+  document.fonts.load("400 20px 'JB'"), document.fonts.load("600 20px 'JB'"),
+]).then(() => { render(0); return true; });
+</script>
+</body>
+</html>

@@ -192,7 +192,7 @@ export default function Work() {
           not <span className="serif">screenshots.</span>
         </ChapterTitle>
         <Split as="p" className="lede mt-8 max-w-xl">
-          The projects I'm proudest of. Three come with a short trailer I made from their real data and screens. Open a case
+          The projects I'm proudest of, each with a short trailer I made from its real data and screens. Open a case
           study to watch it large.
         </Split>
       </div>
