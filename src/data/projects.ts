@@ -41,6 +41,12 @@ export const projects: Project[] = [
     featured: true,
     accent: '#ff7a2f',
     image: '/images/fair-shot.webp',
+    video: {
+      webm: '/videos/fair-shot.webm',
+      mp4: '/videos/fair-shot.mp4',
+      poster: '/videos/fair-shot-poster.webp',
+      aspect: 'wide',
+    },
     highlights: ['16 seasons · 2 sources', '99.99% of player-seasons matched', '$2.0B of unpaid production found', 'AI analyst cites notes and SQL'],
     tags: ['Python', 'LLM agents', 'RAG', 'Machine learning', 'SQL', 'React', 'D3', 'Three.js'],
     demoUrl: 'https://fair-shot.vercel.app',
